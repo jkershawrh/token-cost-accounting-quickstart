@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: token-cost-config
+data:
+  pricing.yaml: |
+    mode: monitor
+    warn_at_remaining: 1.0
+    models:
+      qwen25-3b-maas:
+        prompt_per_1k: 0.0002
+        completion_per_1k: 0.0006
+      qwen3-14b-maas:
+        prompt_per_1k: 0.001
+        completion_per_1k: 0.003
+      qwen3-30b-thinking-maas:
+        prompt_per_1k: 0.002
+        completion_per_1k: 0.006
+    budgets: []

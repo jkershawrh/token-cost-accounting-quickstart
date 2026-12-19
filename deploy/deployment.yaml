@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: token-cost-meter
+  labels:
+    app: token-cost-meter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: token-cost-meter
+  template:
+    metadata:
+      labels:
+        app: token-cost-meter
+    spec:
+      containers:
+        - name: meter
+          # pin by digest for any real deployment (see docs/evidence/ for the digests used in live validation)
+          image: token-cost-meter:latest
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 256Mi}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+            seccompProfile: {type: RuntimeDefault}
+          env:
+            - name: METER_LISTEN
+              value: "0.0.0.0:8080"
+            - name: METER_CONFIG
+              value: /etc/token-cost/pricing.yaml
+            # MaaS gateway URL below is lab-specific; parameterize for your own upstream.
+            - name: METER_BACKEND_URL
+              value: https://maas-default-gateway-data-science-gateway-class.openshift-ingress.svc.cluster.local/ai-models/qwen3-14b-maas
+            - name: METER_BACKEND_API_KEY
+              valueFrom:
+                secretKeyRef: {name: maas-api-key, key: MAAS_API_KEY}
+            - name: SSL_CERT_FILE
+              value: /etc/praxis-ca/service-ca.crt
+          volumeMounts:
+            - name: config
+              mountPath: /etc/token-cost
+              readOnly: true
+            - name: service-ca
+              mountPath: /etc/praxis-ca
+              readOnly: true
+      volumes:
+        - name: config
+          configMap: {name: token-cost-config}
+        - name: service-ca
+          configMap: {name: openshift-service-ca.crt}
