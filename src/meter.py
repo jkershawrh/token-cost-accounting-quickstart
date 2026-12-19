@@ -47,6 +47,11 @@ BACKEND_URL = os.environ.get("METER_BACKEND_URL", "").rstrip("/")
 BACKEND_KEY = os.environ.get("METER_BACKEND_API_KEY", "")
 CONFIG_PATH = os.environ.get("METER_CONFIG", "/etc/token-cost/pricing.yaml")
 LEDGER_PATH = os.environ.get("METER_LEDGER", "")  # empty = in-memory only
+# When the backend is a model gateway that routes by path (e.g. MaaS),
+# the meter derives /ai-models/<model>/ from each request's body — it
+# never rewrites the model, it only follows it. Off by default for
+# ordinary single-endpoint backends.
+PATH_MODE = os.environ.get("METER_PATH_MODE", "") == "gateway"
 
 log = logging.getLogger("token-cost")
 
@@ -129,10 +134,14 @@ def usage_of(response_bytes):
         return 0, 0, True
 
 
-def forward(body_bytes, headers):
+def forward(body_bytes, headers, model=None):
     """Send the request upstream, return (status, headers, body bytes)."""
+    if PATH_MODE and model:
+        url = f"{BACKEND_URL}/ai-models/{model}/v1/chat/completions"
+    else:
+        url = f"{BACKEND_URL}/v1/chat/completions"
     request = urllib.request.Request(
-        BACKEND_URL + "/v1/chat/completions",
+        url,
         data=body_bytes,
         headers={
             "Content-Type": "application/json",
@@ -218,17 +227,21 @@ class Handler(BaseHTTPRequestHandler):
         if not BACKEND_URL:
             self._respond(503, {"error": "METER_BACKEND_URL is not set"})
             return
+        model = ""
         try:
-            status, _, response = forward(body_bytes, self.headers)
+            model = json.loads(body_bytes).get("model", "") or ""
+        except Exception:  # noqa: BLE001 - pass through whatever came in
+            pass
+        try:
+            status, _, response = forward(body_bytes, self.headers, model)
         except Exception as error:  # noqa: BLE001 - never crash the proxy
             log.exception("forward failed")
             self._respond(502, {"error": f"upstream failure: {type(error).__name__}"})
             return
 
         prompt_tokens, completion_tokens, unmetered = usage_of(response)
-        model = ""
         try:
-            model = json.loads(response).get("model", "")
+            model = json.loads(response).get("model", "") or model
         except Exception:  # noqa: BLE001
             unmetered = True
         cost, unmetered = record(caller, model, prompt_tokens, completion_tokens, unmetered)

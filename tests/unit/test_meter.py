@@ -1,6 +1,7 @@
 """Unit tests: the pricing arithmetic, the budget guard, and the ledger's honesty."""
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -80,3 +81,27 @@ def test_usage_of_tolerates_garbage():
     assert m.usage_of(b'{"usage": {"prompt_tokens": 7, "completion_tokens": 3}}') == (7, 3, False)
     assert m.usage_of(b"not json")[2] is True
     assert m.usage_of(b"{}") == (0, 0, False)
+
+
+def test_path_mode_follows_the_model_never_rewrites_it():
+    m = load_meter()
+    m.PATH_MODE = True
+    m.BACKEND_URL = "https://gateway.example"
+    captured = {}
+
+    class FakeResponse:
+        status = 200
+        headers = {}
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b'{"usage": {"prompt_tokens": 1, "completion_tokens": 1}}'
+
+    def fake_urlopen(request, timeout=None):
+        captured["url"] = request.full_url
+        captured["data"] = json.loads(request.data)
+        return FakeResponse()
+
+    m.urllib.request.urlopen = fake_urlopen
+    m.forward(b'{"model":"qwen25-3b-maas","messages":[]}', {}, "qwen25-3b-maas")
+    assert captured["url"] == "https://gateway.example/ai-models/qwen25-3b-maas/v1/chat/completions"
+    assert captured["data"]["model"] == "qwen25-3b-maas"  # untouched

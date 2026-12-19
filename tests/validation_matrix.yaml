@@ -36,4 +36,4 @@ stages:
       this meter's number.
     evidence:
       - tests/benchmark_rubric.yaml
-    state: red
+    state: green

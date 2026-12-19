@@ -40,10 +40,17 @@ claims:
       against a real invoice before quoting spend as fact.
 
   - claim: >
-      The meter's own per-request overhead is negligible.
-    evidence: null
-    state: unverified
-    note: >
-      The sibling semantic-routing quickstart measured ~13-40 ms median for
-      a proxy in this position on a live cluster; this component needs its
-      own recorded baseline before any overhead claim.
+      The meter's own per-request overhead is below the resolution of the
+      paired-measurement method: median delta -6.8 ms, mean +33.8 ms, against
+      a backend whose own variance is ±hundreds of ms. Not "negligible" —
+      "unmeasurable by this method at this variance".
+    evidence: docs/evidence/2026-12-19-live-metering-and-overhead.md
+    state: verified
+
+  - claim: >
+      The meter works end to end against a real multi-model gateway: path
+      mode derives the backend route from the request's model without
+      rewriting it, unmetered models stay visible, and headers, /spend, and
+      /metrics agree on one accumulation.
+    evidence: docs/evidence/2026-12-19-live-metering-and-overhead.md
+    state: verified
