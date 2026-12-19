@@ -1,0 +1,39 @@
+stages:
+  - stage: stage_0_contracts
+    description: The OpenAPI contract is loadable and declares the metering headers and the 429 guard shape
+    evidence:
+      - tests/contracts/test_openapi_compliance.py
+    state: green
+
+  - stage: stage_2_unit
+    description: >
+      The accounting rules: pricing arithmetic, unmetered-not-invisible,
+      hashed caller identity, budget arithmetic, garbage-tolerant usage
+      parsing.
+    evidence:
+      - tests/unit/test_meter.py
+    state: green
+
+  - stage: stage_3_integration
+    description: >
+      One full cycle over HTTP against a mock backend: metering headers,
+      the /spend query, guard-mode refusal at the budget line, and the
+      /metrics export.
+    evidence:
+      - tests/integration/test_metering.py
+    state: green
+
+  - stage: stage_5_publication
+    description: README documents the env contract, states limits, and carries no credentials
+    evidence:
+      - tests/publication/test_readme.py
+    state: green
+
+  - stage: stage_4_benchmarks
+    description: >
+      Empty until this component's own overhead baseline is recorded; the
+      sibling router's ~13-40 ms measurement is cited as context, not as
+      this meter's number.
+    evidence:
+      - tests/benchmark_rubric.yaml
+    state: red

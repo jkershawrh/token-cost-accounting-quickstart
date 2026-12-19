@@ -1,0 +1,20 @@
+# The whole accounting: per-model prices ($ per 1K tokens), per-caller budgets.
+# A model not listed here is metered at zero and flagged unmetered — never guessed.
+
+mode: monitor        # monitor = warn only; guard = refuse over budget
+warn_at_remaining: 1.0
+
+models:
+  # Deliberately NO default: a model not listed here is metered at zero
+  # and flagged unmetered — never guessed. Declare every model you bill.
+  qwen25-3b-maas:
+    prompt_per_1k: 0.0002
+    completion_per_1k: 0.0006
+  qwen3-14b-maas:
+    prompt_per_1k: 0.001
+    completion_per_1k: 0.003
+  qwen3-30b-thinking-maas:    # reasoning tokens are billed as completion tokens
+    prompt_per_1k: 0.002
+    completion_per_1k: 0.006
+
+budgets: []            # - {caller: key:abc123, budget: 5.00}

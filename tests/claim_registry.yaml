@@ -1,0 +1,49 @@
+# Claim registry — public claims this repo may make, and their evidence.
+
+claims:
+  - claim: >
+      Every response's usage object is priced from the YAML rate table and
+      journaled per request with caller, model, tokens, cost, and timestamp.
+    evidence: tests/unit/test_meter.py
+    state: verified
+
+  - claim: >
+      Unknown models are metered at zero and flagged unmetered — never
+      guessed, never invisible.
+    evidence: tests/unit/test_meter.py
+    state: verified
+
+  - claim: >
+      Caller credentials are hashed before keying; the credential value is
+      never stored or logged.
+    evidence: tests/unit/test_meter.py
+    state: verified
+
+  - claim: >
+      Guard mode refuses the request that crosses the budget, not the next
+      one, and monitor mode warns without refusing.
+    evidence: tests/integration/test_metering.py
+    state: verified
+
+  - claim: >
+      The metering headers, /spend query, and /metrics export agree with the
+      ledger.
+    evidence: tests/integration/test_metering.py
+    state: verified
+
+  - claim: >
+      The prices in src/pricing.yaml match any real provider invoice.
+    evidence: null
+    state: unverified
+    note: >
+      The arithmetic is exact; the rates are declared, not sourced. Verify
+      against a real invoice before quoting spend as fact.
+
+  - claim: >
+      The meter's own per-request overhead is negligible.
+    evidence: null
+    state: unverified
+    note: >
+      The sibling semantic-routing quickstart measured ~13-40 ms median for
+      a proxy in this position on a live cluster; this component needs its
+      own recorded baseline before any overhead claim.

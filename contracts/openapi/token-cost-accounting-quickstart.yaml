@@ -1,0 +1,60 @@
+openapi: 3.0.3
+info:
+  title: Token Cost Accounting Meter
+  version: 1.0.0
+  description: >
+    A metering proxy for OpenAI-compatible endpoints: every response's usage
+    is priced and journaled, per-caller budgets can refuse over-spend, and
+    spend is queryable. Caller credentials are hashed, never stored.
+paths:
+  /v1/chat/completions:
+    post:
+      summary: Proxied chat completion, metered
+      parameters:
+        - in: header
+          name: X-Meter-Caller
+          description: Caller identity when no bearer credential is used.
+          schema: {type: string}
+      responses:
+        "200":
+          description: >
+            The backend's response, with X-Meter-Cost, X-Meter-Tokens, and
+            X-Meter-Remaining headers attached.
+          headers:
+            X-Meter-Cost: {schema: {type: string}}
+            X-Meter-Tokens: {schema: {type: string}}
+            X-Meter-Remaining: {schema: {type: string}}
+            X-Spend-Warning: {schema: {type: string}}
+        "429":
+          description: >
+            Guard mode only: the caller's budget is exhausted. The request
+            that crosses the line is refused, not the next one.
+        "502":
+          description: Upstream failure.
+        "503":
+          description: METER_BACKEND_URL not configured.
+  /spend/{caller}:
+    get:
+      summary: Spend, token counts, requests, and remaining budget for a caller
+      parameters:
+        - in: path
+          name: caller
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: The caller's accounting state.
+        "404":
+          description: Unknown caller.
+  /metrics:
+    get:
+      summary: Prometheus export (spend, tokens, requests, per-model spend)
+      responses:
+        "200":
+          description: text/plain metrics
+  /healthz:
+    get:
+      summary: Liveness and configured models
+      responses:
+        "200":
+          description: OK
