@@ -48,7 +48,7 @@ Live validation on `rhgaudi3s2` verified the full meter lifecycle on a real Red 
 
 *Architecture: client applications → meter proxy (OpenAI-compatible) → approved model service. The proxy consumes `pricing.yaml` for rates and budgets, emits Prometheus metrics, and stores a per-caller ledger. Model backends may be Red Hat OpenShift AI or another approved endpoint (customer choice).*
 
-Diagram source: flow `Client → Meter → Approved Backend`; the meter emits metrics + ledger and enforces budgets. Generate a fresh diagram from the current chart with Eraser when `ERASER_API_KEY` is available (this image is a placeholder exported from `docs/ARCHITECTURE.md`'s mermaid source).
+Diagram source: `docs/ARCHITECTURE.md`'s `flowchart LR` (Caller → Proxy → Backend, pricing → metering → ledger → metrics). Re-export with `npx @mermaid-js/mermaid-cli -i docs/ARCHITECTURE.md -o docs/images/architecture.svg`.
 
 ## Requirements
 
@@ -229,7 +229,7 @@ Manually created `meter-backend` secrets are removed with the project. No cluste
 ├── demo/                     # Optional demo assets
 ├── docs/
 │   ├── images/               # Architecture diagrams & screenshots (keep < 200 KiB each)
-│   │   └── architecture.png  # Exported from ARCHITECTURE.md mermaid — re-export when diagram changes
+│   │   └── architecture.svg  # Re-export via mermaid-cli when diagram changes
 │   ├── ARCHITECTURE.md       # Proxy internals (three behaviors, honesty rules)
 │   └── evidence/             # Live-validation bundles (validated/ dir for artifacts)
 ├── src/
@@ -299,5 +299,5 @@ Values are never baked into the image; see [Validating the deployment](#validati
 * **Attribution:** This implementation adapts the **cost-aware routing** evidence and pricing discipline from the `praxis-lab` Praxis AI Gateway lab (Red Hat AI Gateway for Model Access, `rh-ai-quickstart/ai-gateway-for-model-access`) and llm-d incubation work on the semantic classifier where noted in `docs/ARCHITECTURE.md`. The proxy design is original to this repo.
 * **Maintenance plan:** Owned by the praxis-lab factory contributors under `jkershawrh/praxis-lab`'s maintainers. The chart's `appVersion` tracks the proxy image; model-endpoint compatibility is validated against Red Hat OpenShift AI's pinned service versions in `docs/ARCHITECTURE.md`. Issues and PRs welcome; releases follow `CHANGELOG.md` when present.
 
-> **Status:** `work-in-progress` — not yet submitted to the AI Quickstart Catalog. See `docs/ATTRIBUTION.md` for contributor attributions and `docs/images/architecture.svg` rendered via `mermaid-cli` (Eraser re-export available when `ERASER_API_KEY` is configured).
+> **Status:** `work-in-progress` — not yet submitted to the AI Quickstart Catalog. See `docs/ATTRIBUTION.md` for contributor attributions; `docs/images/architecture.svg` is mermaid-rendered from `docs/ARCHITECTURE.md`.
 
