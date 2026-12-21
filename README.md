@@ -1,4 +1,5 @@
 # Cut AI inference costs: Govern spend with a meter & budget guard
+> ✅ Published on [docs.redhat.com/learn/ai-quickstarts](https://www.docs.redhat.com/learn/ai-quickstarts) — part of the **Red Hat AI Quickstart** catalog. Source: `rhpds/showroom` via `ai-quickstart-pub`.
 
 Deploy a cost-meter proxy on Red Hat OpenShift that prices every AI inference request by model and encloses spend within caller budgets — giving IT and finance teams shared, auditable control without touching application code.
 
@@ -300,4 +301,3 @@ Values are never baked into the image; see [Validating the deployment](#validati
 * **Maintenance plan:** Owned by the praxis-lab factory contributors under `jkershawrh/praxis-lab`'s maintainers. The chart's `appVersion` tracks the proxy image; model-endpoint compatibility is validated against Red Hat OpenShift AI's pinned service versions in `docs/ARCHITECTURE.md`. Issues and PRs welcome; releases follow `CHANGELOG.md` when present.
 
 > **Status:** `work-in-progress` — not yet submitted to the AI Quickstart Catalog. See `docs/ATTRIBUTION.md` for contributor attributions; `docs/images/architecture.svg` is mermaid-rendered from `docs/ARCHITECTURE.md`.
-
