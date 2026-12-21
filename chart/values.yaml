@@ -1,0 +1,42 @@
+replicaCount: 1
+
+image:
+  repository: token-cost-meter
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+pricing:
+  # Mounted as ConfigMap pricing.yaml — per-model $/1K rates and optional budgets
+  # Default is a minimal valid pricing (override with --set-file for production):
+  config: |
+    mode: monitor
+    warn_at_remaining: 1.0
+    models:
+      default:
+        prompt_per_1k: 0.005
+        completion_per_1k: 0.015
+    budgets: []
+
+model:
+  endpoint: ""  # e.g. my-model.example.com:8000  (no scheme, no trailing /v1)
+  name: ""      # model.name for testing
+  api_key:
+    secretName: ""
+    key: api-key
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 1000m
+    memory: 256Mi
+
+route:
+  enabled: true
+  tls:
+    termination: edge

@@ -1,0 +1,10 @@
+apiVersion: v2
+name: token-cost-meter
+description: Cost-aware metering proxy for OpenAI-compatible model endpoints on Red Hat OpenShift AI
+type: application
+version: 0.2.0
+appVersion: "0.2.0"
+maintainers:
+  - name: praxis-lab factory
+    url: https://github.com/jkershawrh/praxis-lab
+keywords: [finops, cost-aware, metering, openshift-ai, quickstart]

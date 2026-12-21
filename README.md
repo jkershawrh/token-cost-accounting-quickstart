@@ -43,7 +43,7 @@ Live validation on `rhgaudi3s2` verified the full meter lifecycle on a real Red 
 
 ### Architecture diagrams
 
-![Token costs flow from client applications through the meter proxy to an approved model service and back as priced usage](docs/images/architecture.png)
+![Token costs flow from client applications through the meter proxy to an approved model service and back as priced usage](docs/images/architecture.svg)
 
 *Architecture: client applications → meter proxy (OpenAI-compatible) → approved model service. The proxy consumes `pricing.yaml` for rates and budgets, emits Prometheus metrics, and stores a per-caller ledger. Model backends may be Red Hat OpenShift AI or another approved endpoint (customer choice).*
 
@@ -284,9 +284,12 @@ Values are never baked into the image; see [Validating the deployment](#validati
 
 ## Tags
 
+* **Title:** Cut AI inference costs: Govern spend with a meter & budget guard
+* **Description:** Deploy a transparent meter proxy on Red Hat OpenShift AI that prices every inference request and enforces caller budgets
+* **Industry:** Cross-industry
 * **Product:** Red Hat OpenShift AI
 * **Use case:** FinOps — Cost-Aware AI (Governed Model Access)
-* **Business challenge:** Optimize AI costs
+* **Partner:** N/A
 
 ---
 
@@ -295,5 +298,5 @@ Values are never baked into the image; see [Validating the deployment](#validati
 * **Attribution:** This implementation adapts the **cost-aware routing** evidence and pricing discipline from the `praxis-lab` Praxis AI Gateway lab (Red Hat AI Gateway for Model Access, `rh-ai-quickstart/ai-gateway-for-model-access`) and llm-d incubation work on the semantic classifier where noted in `docs/ARCHITECTURE.md`. The proxy design is original to this repo.
 * **Maintenance plan:** Owned by the praxis-lab factory contributors under `jkershawrh/praxis-lab`'s maintainers. The chart's `appVersion` tracks the proxy image; model-endpoint compatibility is validated against Red Hat OpenShift AI's pinned service versions in `docs/ARCHITECTURE.md`. Issues and PRs welcome; releases follow `CHANGELOG.md` when present.
 
-> **Status:** `work-in-progress` — not yet submitted to the AI Quickstart Catalog. The `docs/images/architecture.png` here is a placeholder export; regenerate from `docs/ARCHITECTURE.md` with `ERASER_API_KEY` (see that doc) before publication. The factory tracks remaining publication hygiene in `praxis-lab/factory/README.md`.
+> **Status:** `work-in-progress` — not yet submitted to the AI Quickstart Catalog. See `docs/ATTRIBUTION.md` for contributor attributions and `docs/images/architecture.svg` rendered via `mermaid-cli` (Eraser re-export available when `ERASER_API_KEY` is configured).
 
