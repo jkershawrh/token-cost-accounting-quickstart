@@ -1,0 +1,61 @@
+{{- if .Values.frontend.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "meter.fullname" . }}-frontend
+  labels:
+    app.kubernetes.io/name: {{ include "meter.fullname" . }}-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "meter.fullname" . }}-frontend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "meter.fullname" . }}-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
+          imagePullPolicy: {{ .Values.frontend.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 7860
+          env:
+            - name: METER_URL
+              value: {{ .Values.frontend.meterUrl | default (printf "http://%s:%v" (include "meter.fullname" .) (.Values.service.port | int)) | quote }}
+            - name: METER_MODEL
+              value: {{ .Values.model.name | quote }}
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "meter.fullname" . }}-frontend
+spec:
+  selector:
+    app.kubernetes.io/name: {{ include "meter.fullname" . }}-frontend
+  ports:
+    - name: http
+      port: 7860
+      targetPort: 7860
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ include "meter.fullname" . }}-frontend
+spec:
+  to:
+    kind: Service
+    name: {{ include "meter.fullname" . }}-frontend
+  port:
+    targetPort: http
+  tls:
+    termination: {{ .Values.routeFrontend.tls.termination }}
+{{- end }}

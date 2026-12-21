@@ -38,7 +38,8 @@ Typical deployment: platform engineers operate the proxy and the rate table; fin
 
 Live validation on `rhgaudi3s2` verified the full meter lifecycle on a real Red Hat OpenShift AI-served model path (`docs/evidence/2026-12-19-live-metering-and-overhead.md`):
 
-* **Demo (3 min):** `curl` sequence — meter a request, read `/spend/alice`, and observe `/metrics` — is reproducible with the commands under [Validating the deployment](#validating-the-deployment).
+* **Interactive demo:** After install, the Gradio frontend is at the `meter-frontend` Route — send a prompt, watch `X-Meter-Cost` and `/spend/{caller}` accumulate, and trigger `X-Spend-Warning` → `429` when the demo budget is crossed. See [Validating the deployment](#validating-the-deployment).
+* **API demo (3 min):** `curl` sequence — meter a request, read `/spend/alice`, and observe `/metrics` — is reproducible with the same section.
 * **Walkthrough:** [Architecture & workflow](docs/ARCHITECTURE.md) describes the proxy internals.
 
 ### Architecture diagrams

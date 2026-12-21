@@ -36,7 +36,20 @@ resources:
     cpu: 1000m
     memory: 256Mi
 
+frontend:
+  enabled: true
+  image:
+    repository: token-cost-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  meterUrl: ""  # e.g. http://meter:8080 — set to the meter Service DNS inside the namespace
+
 route:
+  enabled: true
+  tls:
+    termination: edge
+
+routeFrontend:
   enabled: true
   tls:
     termination: edge
