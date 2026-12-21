@@ -1,3 +1,9 @@
 # Re-export
 
-`architecture.svg` is the mermaid export of `docs/ARCHITECTURE.md`'s diagram (currently via `npx @mermaid-js/mermaid-cli` — SVG is the committed format, no raster export needed). For an Eraser cloud-architecture re-export when `ERASER_API_KEY` is set, see that doc's diagram source comment.
+`architecture.svg` is the mermaid export of `docs/ARCHITECTURE.md`'s diagram:
+
+```bash
+npx --yes @mermaid-js/mermaid-cli -i docs/ARCHITECTURE.md -o docs/images/architecture.svg
+```
+
+No secret store or external API is required.
